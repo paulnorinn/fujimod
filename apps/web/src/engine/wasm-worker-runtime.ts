@@ -608,6 +608,7 @@ export class WasmWorkerRuntime {
         prepared,
         new URL('wasm.json', config.bundle),
       );
+      this.preparedKind = reflectPreparedKind(text);
       create = () =>
         createCamera(
           module,
@@ -635,6 +636,10 @@ export class WasmWorkerRuntime {
           manifest.construction,
         );
     let session = (this.camera = this.timings.measure('create', create));
+    // Whether the LCD ever receives frames decides how the workspace reports
+    // an idle screen: a body without a live-view source shows no picture at
+    // all, which must not read as a hang.
+    this.send({ type: 'preview', available: this.previewEnabled() });
     if (manifest.construction !== 'resolved') {
       if (saved) {
         try {
@@ -845,6 +850,13 @@ export class WasmWorkerRuntime {
     this.publish(true);
     this.start();
   }
+  private preparedKind?: string;
+  private previewEnabled(): boolean {
+    if (!this.manifest) return false;
+    if (this.manifest.construction === 'prepared') return this.preparedKind !== 'xpp';
+    if (this.manifest.construction === 'session') return Boolean(this.manifest.session.preview);
+    return false;
+  }
   private inspectSource(tick: bigint) {
     if (this.manifest!.construction === 'resolved' || tick < this.nextInspection) return;
     this.sourceFrames =
@@ -995,4 +1007,22 @@ export class WasmWorkerRuntime {
       throw error;
     }
   }
+}
+
+function reflectPreparedKind(documentText: string): string | undefined {
+  try {
+    const parsed: unknown = JSON.parse(documentText);
+    if (parsed !== null && typeof parsed === 'object' && 'prepared' in parsed) {
+      const prepared = parsed.prepared;
+      if (prepared !== null && typeof prepared === 'object' && 'devices' in prepared) {
+        const devices = prepared.devices;
+        if (devices !== null && typeof devices === 'object' && 'kind' in devices) {
+          return typeof devices.kind === 'string' ? devices.kind : undefined;
+        }
+      }
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
 }

@@ -331,6 +331,12 @@ export function startSession(
         if (!s.loading) showPowerState(s);
       });
     });
+    active.liveViewSource((available) => {
+      if (current !== generation) return;
+      setState((s) => {
+        s.liveViewSource = available;
+      });
+    });
     setCardEngine(active);
     finishLoading();
     options.ready();

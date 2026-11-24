@@ -37,6 +37,10 @@ test('power-off on boot remains visible, a power-cycle wakes it, and reset drops
     connections: () => () => {},
     cameraSaves: () => () => {},
     frames: () => () => {},
+    liveViewSource(listener) {
+      listener(true);
+      return () => {};
+    },
     powerChanges(listener) {
       powerChanged = listener;
       listener(false);
