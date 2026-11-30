@@ -49,9 +49,16 @@ They install the extension from `bindings/python` first: `python scripts/python_
 
 ## What needs a camera
 
-- Measured eye-sensor replies at `0x39` (bus 1): the declared zeros answer the firmware
-  without refusal, so the shape is right, but the values are not measured.
-- The settings store: a `settings.generated.json` layout needs the offsets inside the
-  flash image, which neither the update file nor this boot path exposes.
-- The eye-sensor settings keys `0x11a2`, `0x11a4`, `0x11a9` and `0x11ac` read from a
-  body, to compare with the firmware's own defaults (`0x08`, `0x40`, `0x04`, `0x03`).
+- **Measured on a real X-Pro2 5.11 (`2026-11-30`, FF80 service session)**:
+  - Identity confirmed: `Product: "X-Pro2"`, `InternalVersion: "2.45"` (FW 5.11), `Framework: "1.00"`, debug console `setname` = `LX11`.
+  - Eye-sensor settings keys read from both `ConfigurationView::Ram` and `ConfigurationView::Storage` (`capacity 0x420000`, `page 256`): `0x11a2 = 0x08` (matches default `0x08`), **`0x11a4 = 0x4a`** (differs from firmware default `0x40`; adjacent `0x11a3 = 0x40`), `0x11a9 = 0x04` (matches `0x04`), `0x11ac = 0x03` (matches `0x03`); also `0x11b1..0x11b3 = 0x1e, 0x0a, 0x0a`.
+  - Full `0x420000`-byte `ConfigurationView::Ram` captured locally outside git; first `0x40000` bytes are byte-identical to the local runtime `settings.bin`.
+  - `ReadMemory` unlocked temporarily in RAM only (`guard_offset = 0xa3 = 1`, `debug_offset = 0xf7 = 1`, then restored `0xf7 = 0` before closing):
+    - `0xe87592 = 0x0100`, `0xe87594 = 0x6400`, `0xe875d4 = 0x0000` (unchanged between eyepiece uncovered and covered).
+    - `i2c0` (`0xfff1f000`) remained at DesignWare reset defaults (`IC_CON=0x7f`, `IC_TAR=0x1055`), confirming `0x44` on bus 0 is unused.
+    - `i2c1` (`0xfff20000`) actively alternated `IC_TAR` between `0x39` (eye sensor) and `0x36` (fuel gauge) with `IC_CON=0x65`.
+    - Live key scanner (`0x00e29a98`) presses confirmed front Fn2 (`bright_frame_simulation_button`) = `row 93` (`phys=29`, `stable 0 -> 1`) and rear Metering/Fn3 (`metering_button`) = `row 7` (`phys=37`, `stable 0 -> 1`).
+    - Live hardware snapshot captured: GPIO 16 banks (`0xfff0c000` `+0x14`), ADC 12 channels (`0xfff19000`), and PLL lock status (`0xfff0b06c = 0x1f`).
+- **Still needed**:
+  - Direct I2C register replies of `0x39` (bus 1) if exact non-zero proximity counts are needed for REC/EVF switching.
+  - A repository generator/locator for `settings.generated.json` and `first-start.generated.json` (task 9) using the captured configuration store layout.
