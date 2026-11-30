@@ -57,7 +57,7 @@ They install the extension from `bindings/python` first: `python scripts/python_
     - `0xe87592 = 0x0100`, `0xe87594 = 0x6400`, `0xe875d4 = 0x0000` (unchanged between eyepiece uncovered and covered).
     - `i2c0` (`0xfff1f000`) remained at DesignWare reset defaults (`IC_CON=0x7f`, `IC_TAR=0x1055`), confirming `0x44` on bus 0 is unused.
     - `i2c1` (`0xfff20000`) actively alternated `IC_TAR` between `0x39` (eye sensor) and `0x36` (fuel gauge) with `IC_CON=0x65`.
-    - Live key scanner (`0x00e29a98`) presses confirmed front Fn2 (`bright_frame_simulation_button`) = `row 93` (`phys=29`, `stable 0 -> 1`) and rear Metering/Fn3 (`metering_button`) = `row 7` (`phys=37`, `stable 0 -> 1`).
+    - Live key scanner (`0x00e29a98`) presses confirmed front Fn2 (`bright_frame_simulation_button`) = `row 93` (`phys=29`), rear Metering/Fn3 (`metering_button`) = `row 7` (`phys=37`), and both directions of `viewfinder_selector`: away from lens (EVF/OVF) = `row 95` (`phys=44`, GPIO bank 7 bit 4), toward lens (ERF/OVF zoom, currently unmapped in `control-ids.generated.json`) = `row 96` (`phys=45`, GPIO bank 7 bit 3).
     - Live hardware snapshot captured: GPIO 16 banks (`0xfff0c000` `+0x14`), ADC 12 channels (`0xfff19000`), and PLL lock status (`0xfff0b06c = 0x1f`).
 - **Still needed**:
   - Direct I2C register replies of `0x39` (bus 1) if exact non-zero proximity counts are needed for REC/EVF switching.
